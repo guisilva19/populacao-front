@@ -19,3 +19,15 @@ body {
   background: var(--color-background);
   color: var(--color-slate-800);
 }
+
+.dark {
+  --color-surface: #1e293b;
+  --color-background: #0f172a;
+  --color-slate-50: #334155;
+  --color-slate-100: #334155;
+  --color-slate-200: #475569;
+  --color-slate-600: #cbd5e1;
+  --color-slate-800: #f1f5f9;
+
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.35);
+}

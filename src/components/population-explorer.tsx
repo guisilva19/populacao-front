@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { compararCidades, getDetalheCidade, getTop10PorEstado } from "@/lib/api";
 import { useFetchState } from "@/hooks/use-fetch-state";
 import { estados } from "@/lib/estados";
@@ -42,6 +42,19 @@ export function PopulationExplorer() {
       : null,
     "Não foi possível comparar essas cidades."
   );
+
+  useEffect(() => {
+    function handleThemeMessage(event: MessageEvent) {
+      const allowed = ["https://bahia-hub.vercel.app", "http://localhost:5173"];
+      if (!allowed.includes(event.origin)) return;
+      if (event.data?.type === "bahia-hub:theme") {
+        document.documentElement.classList.toggle("dark", event.data.theme === "dark");
+      }
+    }
+
+    window.addEventListener("message", handleThemeMessage);
+    return () => window.removeEventListener("message", handleThemeMessage);
+  }, []);
 
   function handleUfChange(novoUf: string) {
     setUf(novoUf);
