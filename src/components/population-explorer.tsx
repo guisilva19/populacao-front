@@ -49,7 +49,6 @@ export function PopulationExplorer() {
 
   const termoBusca = busca.trim();
   const emBusca = termoBusca.length >= 2;
-  const buscaCurta = termoBusca.length === 1;
   const chaveBusca = emBusca ? `${uf}|${termoBusca.toLowerCase()}` : null;
 
   const buscaState = useFetchState(
@@ -144,75 +143,61 @@ export function PopulationExplorer() {
         <UfSelect value={uf} onChange={handleUfChange} />
       </div>
 
-      {buscaCurta ? (
-        <p className="mt-3 text-center text-sm text-slate-500">
-          Digite pelo menos 2 letras para buscar.
-        </p>
-      ) : emBusca ? (
-        buscaState.data && (
-          <p className="mt-3 text-center text-sm text-slate-500">
-            <span className="font-semibold text-slate-800">
-              {buscaState.data.total_encontrado}
-            </span>{" "}
-            cidades encontradas para &quot;{termoBusca}&quot; em {nomeEstado}
-          </p>
-        )
-      ) : (
-        top10State.data && (
-          <p className="mt-3 text-center text-sm text-slate-500">
-            <span className="font-semibold text-slate-800">
-              {top10State.data.total_encontrado}
-            </span>{" "}
-            cidades mais populosas de {nomeEstado}
-          </p>
-        )
-      )}
+      {emBusca
+        ? buscaState.data && (
+            <p className="mt-3 text-center text-sm text-slate-500">
+              <span className="font-semibold text-slate-800">
+                {buscaState.data.total_encontrado}
+              </span>{" "}
+              cidades encontradas para &quot;{termoBusca}&quot; em {nomeEstado}
+            </p>
+          )
+        : top10State.data && (
+            <p className="mt-3 text-center text-sm text-slate-500">
+              <span className="font-semibold text-slate-800">
+                {top10State.data.total_encontrado}
+              </span>{" "}
+              cidades mais populosas de {nomeEstado}
+            </p>
+          )}
 
       <div className="mt-8">
-        {buscaCurta ? (
-          <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-slate-500">
-            Continue digitando para buscar cidades de {nomeEstado}.
+        {erro && (
+          <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-red-600">
+            {erro}
           </div>
-        ) : (
+        )}
+
+        {carregando && (
+          <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-100 bg-surface py-20 shadow-card">
+            <Spinner className="h-8 w-8" />
+            <p className="text-sm text-slate-500">
+              {emBusca ? "Buscando cidades..." : "Carregando cidades..."}
+            </p>
+          </div>
+        )}
+
+        {!carregando && !erro && (
           <>
-            {erro && (
-              <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-red-600">
-                {erro}
+            {itensExibidos.length === 0 ? (
+              <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-slate-500">
+                Nenhuma cidade encontrada para essa busca.
               </div>
-            )}
-
-            {carregando && (
-              <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-100 bg-surface py-20 shadow-card">
-                <Spinner className="h-8 w-8" />
-                <p className="text-sm text-slate-500">
-                  {emBusca ? "Buscando cidades..." : "Carregando cidades..."}
-                </p>
+            ) : (
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {itensExibidos.map(({ cidade, rank }) => (
+                  <CityCard
+                    key={cidade.codigo_ibge}
+                    rank={rank}
+                    cidade={cidade}
+                    isActive={cidadeSelecionada === cidade.codigo_ibge}
+                    onVerDetalhes={() => verDetalhes(cidade.codigo_ibge)}
+                    isSelectedToCompare={codigosComparar.includes(cidade.codigo_ibge)}
+                    onToggleComparar={() => alternarComparacao(cidade)}
+                    compararDesabilitado={codigosComparar.length === 2}
+                  />
+                ))}
               </div>
-            )}
-
-            {!carregando && !erro && (
-              <>
-                {itensExibidos.length === 0 ? (
-                  <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-slate-500">
-                    Nenhuma cidade encontrada para essa busca.
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                    {itensExibidos.map(({ cidade, rank }) => (
-                      <CityCard
-                        key={cidade.codigo_ibge}
-                        rank={rank}
-                        cidade={cidade}
-                        isActive={cidadeSelecionada === cidade.codigo_ibge}
-                        onVerDetalhes={() => verDetalhes(cidade.codigo_ibge)}
-                        isSelectedToCompare={codigosComparar.includes(cidade.codigo_ibge)}
-                        onToggleComparar={() => alternarComparacao(cidade)}
-                        compararDesabilitado={codigosComparar.length === 2}
-                      />
-                    ))}
-                  </div>
-                )}
-              </>
             )}
           </>
         )}
