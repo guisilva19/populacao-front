@@ -41,7 +41,8 @@ O **Sistema Populacional IBGE - Frontend** é o módulo de **População** do **
 
 | Recurso | Descrição |
 | :--- | :--- |
-| 🏆 **Top 10 municípios** | Ranking das 10 cidades mais populosas do estado selecionado, com busca local por nome. |
+| 🏆 **Top 10 municípios** | Ranking das 10 cidades mais populosas do estado selecionado. |
+| 🔎 **Busca de cidades** | Pesquisa por nome entre todas as cidades do estado selecionado, não apenas o Top 10. |
 | 📈 **Histórico populacional** | Evolução da população de uma cidade (1991 a 2022) em um modal com visualização por ano. |
 | ⚖️ **Comparador de cidades** | Seleciona duas cidades do ranking e exibe diferença absoluta e proporção entre elas. |
 | 🗺️ **Seletor de estado (UF)** | Troca o estado consultado entre as 27 unidades federativas. |
@@ -115,7 +116,7 @@ yarn dev
 Copie `.env.example` para `.env.local` caso queira apontar para outra instância da API:
 
 ```bash
-NEXT_PUBLIC_API_URL=https://populacao-api-production.up.railway.app
+NEXT_PUBLIC_API_URL=https://populacao-api.up.railway.app
 ```
 
 > Sem essa variável, a aplicação já usa a URL acima como padrão.
@@ -134,6 +135,7 @@ yarn start
 | Método | Endpoint | Uso no frontend |
 | :--- | :--- | :--- |
 | `GET` | `/api/estados/{uf}/top10` | Carrega o ranking das 10 cidades mais populosas do estado selecionado |
+| `GET` | `/api/cidades/buscar` | Busca cidades do estado selecionado pelo nome digitado na barra de pesquisa |
 | `GET` | `/api/cidades/{codigo_ibge}` | Carrega o histórico populacional exibido no modal de uma cidade |
 | `GET` | `/api/cidades/comparar/{codigo_1}/{codigo_2}` | Compara as duas cidades selecionadas no ranking |
 

@@ -1,11 +1,11 @@
 "use client";
 
 import { formatNomeCidade, formatPopulacao } from "@/lib/format";
-import type { CidadeTop10 } from "@/lib/types";
+import type { CidadeResumo } from "@/lib/types";
 
 interface CityCardProps {
-  rank: number;
-  cidade: CidadeTop10;
+  rank?: number;
+  cidade: CidadeResumo;
   isActive: boolean;
   onVerDetalhes: () => void;
   isSelectedToCompare: boolean;
@@ -32,13 +32,29 @@ export function CityCard({
     >
       <div className="flex items-center justify-between">
         <span
-          className={`inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold ${
+          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
             destaque
               ? "bg-modulo-populacao text-white"
               : "bg-modulo-populacao/10 text-modulo-populacao"
           }`}
         >
-          {rank}
+          {rank ?? (
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              className="h-4 w-4"
+            >
+              <path
+                d="M12 21s-7-5.686-7-11a7 7 0 1 1 14 0c0 5.314-7 11-7 11Z"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          )}
         </span>
         <button
           type="button"
@@ -75,7 +91,9 @@ export function CityCard({
           {formatNomeCidade(cidade.nome)}
         </h3>
         <p className="mt-1 text-sm text-slate-500">
-          {formatPopulacao(cidade.populacao)} habitantes
+          {cidade.populacao !== null
+            ? `${formatPopulacao(cidade.populacao)} habitantes`
+            : "População não informada"}
         </p>
       </div>
 

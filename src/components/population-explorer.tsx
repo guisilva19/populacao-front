@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { compararCidades, getDetalheCidade, getTop10PorEstado } from "@/lib/api";
+import {
+  buscarCidades,
+  compararCidades,
+  getDetalheCidade,
+  getTop10PorEstado,
+} from "@/lib/api";
 import { useFetchState } from "@/hooks/use-fetch-state";
 import { estados } from "@/lib/estados";
-import { formatNomeCidade } from "@/lib/format";
-import type { CidadeTop10 } from "@/lib/types";
+import type { CidadeResumo } from "@/lib/types";
 import { CityCard } from "./city-card";
 import { CityCompare } from "./city-compare";
 import { CityDetail } from "./city-detail";
@@ -43,6 +47,16 @@ export function PopulationExplorer() {
     "Não foi possível comparar essas cidades."
   );
 
+  const termoBusca = busca.trim();
+  const emBusca = termoBusca.length >= 2;
+  const chaveBusca = emBusca ? `${uf}|${termoBusca.toLowerCase()}` : null;
+
+  const buscaState = useFetchState(
+    chaveBusca,
+    emBusca ? () => buscarCidades(termoBusca, uf) : null,
+    "Não foi possível buscar cidades."
+  );
+
   useEffect(() => {
     function handleThemeMessage(event: MessageEvent) {
       const allowed = ["https://bahia-hub.vercel.app", "http://localhost:5173"];
@@ -68,7 +82,7 @@ export function PopulationExplorer() {
     setCodigosComparar([]);
   }
 
-  function alternarComparacao(cidade: CidadeTop10) {
+  function alternarComparacao(cidade: CidadeResumo) {
     setCodigosComparar((atual) => {
       if (atual.includes(cidade.codigo_ibge)) {
         return atual.filter((codigo) => codigo !== cidade.codigo_ibge);
@@ -87,13 +101,14 @@ export function PopulationExplorer() {
     return top10State.data.cidades.map((cidade, index) => ({ cidade, rank: index + 1 }));
   }, [top10State.data]);
 
-  const cidadesFiltradas = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
-    if (!termo) return cidadesComRank;
-    return cidadesComRank.filter(({ cidade }) =>
-      formatNomeCidade(cidade.nome).toLowerCase().includes(termo)
-    );
-  }, [cidadesComRank, busca]);
+  const cidadesEncontradas = useMemo(() => {
+    if (!buscaState.data) return [];
+    return buscaState.data.cidades.map((cidade) => ({ cidade, rank: undefined }));
+  }, [buscaState.data]);
+
+  const itensExibidos = emBusca ? cidadesEncontradas : cidadesComRank;
+  const carregando = emBusca ? buscaState.loading : top10State.loading;
+  const erro = emBusca ? buscaState.error : top10State.error;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -128,38 +143,49 @@ export function PopulationExplorer() {
         <UfSelect value={uf} onChange={handleUfChange} />
       </div>
 
-      {top10State.data && (
-        <p className="mt-3 text-center text-sm text-slate-500">
-          <span className="font-semibold text-slate-800">
-            {top10State.data.total_encontrado}
-          </span>{" "}
-          cidades mais populosas de {nomeEstado}
-        </p>
-      )}
+      {emBusca
+        ? buscaState.data && (
+            <p className="mt-3 text-center text-sm text-slate-500">
+              <span className="font-semibold text-slate-800">
+                {buscaState.data.total_encontrado}
+              </span>{" "}
+              cidades encontradas para &quot;{termoBusca}&quot; em {nomeEstado}
+            </p>
+          )
+        : top10State.data && (
+            <p className="mt-3 text-center text-sm text-slate-500">
+              <span className="font-semibold text-slate-800">
+                {top10State.data.total_encontrado}
+              </span>{" "}
+              cidades mais populosas de {nomeEstado}
+            </p>
+          )}
 
       <div className="mt-8">
-        {top10State.error && (
+        {erro && (
           <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-red-600">
-            {top10State.error}
+            {erro}
           </div>
         )}
 
-        {top10State.loading && (
+        {carregando && (
           <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-slate-100 bg-surface py-20 shadow-card">
             <Spinner className="h-8 w-8" />
-            <p className="text-sm text-slate-500">Carregando cidades...</p>
+            <p className="text-sm text-slate-500">
+              {emBusca ? "Buscando cidades..." : "Carregando cidades..."}
+            </p>
           </div>
         )}
 
-        {!top10State.loading && !top10State.error && top10State.data && (
+        {!carregando && !erro && (
           <>
-            {cidadesFiltradas.length === 0 ? (
+            {itensExibidos.length === 0 ? (
               <div className="bg-surface rounded-xl shadow-card border border-slate-100 p-6 text-sm text-slate-500">
                 Nenhuma cidade encontrada para essa busca.
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {cidadesFiltradas.map(({ cidade, rank }) => (
+                {itensExibidos.map(({ cidade, rank }) => (
                   <CityCard
                     key={cidade.codigo_ibge}
                     rank={rank}

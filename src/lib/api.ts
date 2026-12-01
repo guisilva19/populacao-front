@@ -1,12 +1,12 @@
 import type {
   CidadeDetalheResponse,
+  CidadesBuscaResponse,
   ComparacaoCidadesResponse,
   Top10EstadoResponse,
 } from "./types";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL ??
-  "https://populacao-api-production.up.railway.app";
+  process.env.NEXT_PUBLIC_API_URL ?? "https://populacao-api.up.railway.app";
 
 async function apiFetch<T>(path: string): Promise<T> {
   const response = await fetch(`${API_URL}${path}`);
@@ -30,4 +30,9 @@ export function compararCidades(codigo1: string, codigo2: string) {
   return apiFetch<ComparacaoCidadesResponse>(
     `/api/cidades/comparar/${codigo1}/${codigo2}`
   );
+}
+
+export function buscarCidades(nome: string, uf: string, limite = 50) {
+  const params = new URLSearchParams({ nome, uf, limite: String(limite) });
+  return apiFetch<CidadesBuscaResponse>(`/api/cidades/buscar?${params}`);
 }

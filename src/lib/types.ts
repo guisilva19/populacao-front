@@ -31,3 +31,15 @@ export interface ComparacaoCidadesResponse {
   cidade_mais_populosa: string;
   razao_proporcional: number;
 }
+
+export interface CidadeResumo {
+  codigo_ibge: string;
+  nome: string;
+  uf: string;
+  populacao: number | null;
+}
+
+export interface CidadesBuscaResponse {
+  cidades: CidadeResumo[];
+  total_encontrado: number;
+}
